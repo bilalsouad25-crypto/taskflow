@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #111827;
+  color: white;
+  display: flex;
+  justify-content: center;
+  padding: 50px 15px;
+}
+.container {
+  width: 400px;
+}
+h1 { color: #a78bfa; }
+input, button {
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+}
+input { width: 65%; }
+button {
+  background: #8b5cf6;
+  color: white;
+  cursor: pointer;
+}
+li {
+  background: #263244;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.done { text-decoration: line-through; opacity: .5; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>TaskFlow</h1>
+<p>Organize your day, one task at a time.</p>
+<input id="task" placeholder="Enter a new task...">
+<button onclick="addTask()">Add</button>
+<ul id="list"></ul>
+</div>
+<script>
+function addTask() {
+  const input = document.getElementById("task");
+  if (!input.value.trim()) return;
+  const li = document.createElement("li");
+  li.textContent = input.value;
+  li.onclick = () => li.classList.toggle("done");
+  li.ondblclick = () => li.remove();
+  document.getElementById("list").appendChild(li);
+  input.value = "";
+}
+</script>
+</body>
+</html>
