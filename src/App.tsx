@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   CalendarDays, Check, CheckCircle2, Circle, ClipboardList, Clock3,
   Command, LayoutGrid, ListTodo, Plus, Search, Sparkles, Target,
@@ -42,6 +42,18 @@ function App() {
   const [dueDate, setDueDate] = useState(todayString());
   const [showComposer, setShowComposer] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState<"All" | Priority>("All");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
@@ -50,7 +62,7 @@ function App() {
   const today = todayString();
   const activeCount = tasks.filter((task) => !task.completed).length;
   const completedCount = tasks.filter((task) => task.completed).length;
-  const todayCount = tasks.filter((task) => !task.completed && task.dueDate === today).length;
+  const todayCount = tasks.filter((task) => !task.completed && task.dueDate <= today).length;
 
   const visibleTasks = useMemo(() => tasks
     .filter((task) => {
@@ -166,7 +178,7 @@ function App() {
             <div className="section-heading">
               <div><h2>Your tasks <span className="task-total">{visibleTasks.length}</span></h2><p>Stay intentional. One thing at a time.</p></div>
               <div className="task-tools">
-                <label className="search-box"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks..." aria-label="Search tasks" /><kbd><Command size={10} /> K</kbd></label>
+                <label className="search-box"><Search size={16} /><input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks..." aria-label="Search tasks" /><kbd><Command size={10} /> K</kbd></label>
                 <select className="filter-select" aria-label="Filter by priority" value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value as "All" | Priority)}><option value="All">All priorities</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select>
               </div>
             </div>
